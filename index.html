@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>로또 번호 생성기</title>
+    <style>
+      :root {
+        --bg-1: #fffaf0;
+        --bg-2: #f3f8ff;
+        --panel: rgba(255, 255, 255, 0.92);
+        --text: #1f2937;
+        --subtle: #6b7280;
+        --accent: #f59e0b;
+        --accent-strong: #d97706;
+        --shadow: rgba(15, 23, 42, 0.12);
+        --ball-1: #f9d423;
+        --ball-2: #f97316;
+        --ball-3: #38bdf8;
+        --ball-4: #34d399;
+        --ball-5: #a78bfa;
+        --ball-6: #f472b6;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+        color: var(--text);
+      }
+
+      .app {
+        width: min(92vw, 760px);
+        background: var(--panel);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 28px;
+        box-shadow: 0 24px 60px var(--shadow);
+        padding: 36px 28px 24px;
+        backdrop-filter: blur(10px);
+      }
+
+      .title {
+        margin: 0;
+        text-align: center;
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: -0.05em;
+      }
+
+      .subtitle {
+        margin: 10px 0 26px;
+        text-align: center;
+        color: var(--subtle);
+        font-size: 1rem;
+      }
+
+      .draw-box {
+        background: linear-gradient(180deg, rgba(248, 250, 252, 0.9), rgba(255, 255, 255, 0.95));
+        border-radius: 24px;
+        padding: 24px 18px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+      }
+
+      .lotto-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .ball {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        color: #111827;
+        font-size: 1.4rem;
+        box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.6), 0 8px 16px rgba(15, 23, 42, 0.14);
+        transition: transform 0.2s ease;
+      }
+
+      .ball:hover {
+        transform: translateY(-2px) scale(1.02);
+      }
+
+      .ball[data-tone="1"] { background: linear-gradient(135deg, var(--ball-1), #facc15); }
+      .ball[data-tone="2"] { background: linear-gradient(135deg, var(--ball-2), #fb923c); }
+      .ball[data-tone="3"] { background: linear-gradient(135deg, var(--ball-3), #7dd3fc); }
+      .ball[data-tone="4"] { background: linear-gradient(135deg, var(--ball-4), #6ee7b7); }
+      .ball[data-tone="5"] { background: linear-gradient(135deg, var(--ball-5), #c4b5fd); }
+      .ball[data-tone="6"] { background: linear-gradient(135deg, var(--ball-6), #f9a8d4); }
+
+      .bonus-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 8px;
+        color: var(--subtle);
+        font-weight: 600;
+      }
+
+      .bonus-label {
+        font-size: 0.96rem;
+      }
+
+      .bonus-ball {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #e5e7eb, #f3f4f6);
+        border: 2px solid rgba(75, 85, 99, 0.18);
+        font-weight: 800;
+        color: #1f2937;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 26px;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 16px 30px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        box-shadow: 0 14px 24px rgba(245, 158, 11, 0.3);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 28px rgba(245, 158, 11, 0.35);
+      }
+
+      .history {
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .history h2 {
+        margin: 0 0 12px;
+        font-size: 1.05rem;
+        color: var(--subtle);
+        letter-spacing: 0.02em;
+      }
+
+      .history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .history-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: rgba(248, 250, 252, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        border-radius: 12px;
+        padding: 10px 14px;
+      }
+
+      .numbers {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .mini-ball {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #111827;
+      }
+
+      .mini-ball[data-tone="1"] { background: linear-gradient(135deg, var(--ball-1), #facc15); }
+      .mini-ball[data-tone="2"] { background: linear-gradient(135deg, var(--ball-2), #fb923c); }
+      .mini-ball[data-tone="3"] { background: linear-gradient(135deg, var(--ball-3), #7dd3fc); }
+      .mini-ball[data-tone="4"] { background: linear-gradient(135deg, var(--ball-4), #6ee7b7); }
+      .mini-ball[data-tone="5"] { background: linear-gradient(135deg, var(--ball-5), #c4b5fd); }
+      .mini-ball[data-tone="6"] { background: linear-gradient(135deg, var(--ball-6), #f9a8d4); }
+
+      @media (max-width: 520px) {
+        .app { padding: 24px 16px 18px; }
+        .ball { width: 48px; height: 48px; font-size: 1.12rem; }
+        .lotto-row { gap: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <h1 class="title">로또 번호 생성기</h1>
+      <p class="subtitle">행운의 번호를 뽑아보세요.</p>
+
+      <section class="draw-box" aria-live="polite">
+        <div class="lotto-row" id="lottoNumbers"></div>
+
+        <div class="bonus-wrap">
+          <span class="bonus-label">보너스</span>
+          <span class="bonus-ball" id="bonusBall">-</span>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button id="generateBtn" type="button">번호 뽑기</button>
+      </div>
+
+      <section class="history" aria-live="polite">
+        <h2>최근 생성 번호</h2>
+        <ul id="historyList" class="history-list"></ul>
+      </section>
+    </main>
+
+    <script>
+      const numbersEl = document.getElementById('lottoNumbers');
+      const bonusEl = document.getElementById('bonusBall');
+      const generateBtn = document.getElementById('generateBtn');
+      const historyList = document.getElementById('historyList');
+
+      const MAX_NUM = 45;
+      const PAST_DRAWS_KEY = 'lotto-past-draws';
+
+      function getTone(value) {
+        if (value <= 10) return 1;
+        if (value <= 20) return 2;
+        if (value <= 30) return 3;
+        if (value <= 40) return 4;
+        return 5 + (value % 2);
+      }
+
+      function renderBall(value, isMini = false) {
+        const ball = document.createElement('span');
+        ball.className = isMini ? 'mini-ball' : 'ball';
+        ball.textContent = value;
+        ball.dataset.tone = String(getTone(value));
+        return ball;
+      }
+
+      function drawNumbers() {
+        const pool = Array.from({ length: MAX_NUM }, (_, i) => i + 1);
+        const selected = [];
+
+        while (selected.length < 6) {
+          const index = Math.floor(Math.random() * pool.length);
+          const value = pool.splice(index, 1)[0];
+          selected.push(value);
+        }
+
+        selected.sort((a, b) => a - b);
+        const bonus = pool[Math.floor(Math.random() * pool.length)] ?? 0;
+
+        numbersEl.innerHTML = '';
+        selected.forEach((value) => {
+          numbersEl.appendChild(renderBall(value));
+        });
+
+        bonusEl.textContent = bonus || '-';
+        bonusEl.style.background = 'linear-gradient(135deg, #fef3c7, #fde68a)';
+        bonusEl.style.border = '2px solid rgba(245, 158, 11, 0.4)';
+
+        const draw = { numbers: selected, bonus };
+        const saved = JSON.parse(localStorage.getItem(PAST_DRAWS_KEY) || '[]');
+        const next = [draw, ...saved].slice(0, 5);
+        localStorage.setItem(PAST_DRAWS_KEY, JSON.stringify(next));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const saved = JSON.parse(localStorage.getItem(PAST_DRAWS_KEY) || '[]');
+        historyList.innerHTML = '';
+
+        if (!saved.length) {
+          const empty = document.createElement('li');
+          empty.className = 'history-item';
+          empty.textContent = '아직 생성된 번호가 없습니다.';
+          historyList.appendChild(empty);
+          return;
+        }
+
+        saved.forEach((draw, index) => {
+          const item = document.createElement('li');
+          item.className = 'history-item';
+
+          const left = document.createElement('div');
+          left.className = 'numbers';
+          draw.numbers.forEach((value) => left.appendChild(renderBall(value, true)));
+
+          const meta = document.createElement('div');
+          meta.style.display = 'flex';
+          meta.style.alignItems = 'center';
+          meta.style.gap = '8px';
+
+          const label = document.createElement('span');
+          label.textContent = `${saved.length - index}회차`;
+          label.style.color = '#6b7280';
+          label.style.fontWeight = '600';
+
+          const bonus = document.createElement('span');
+          bonus.textContent = `+ ${draw.bonus}`;
+          bonus.style.fontWeight = '700';
+          bonus.style.color = '#374151';
+
+          meta.append(label, bonus);
+          item.append(left, meta);
+          historyList.appendChild(item);
+        });
+      }
+
+      generateBtn.addEventListener('click', drawNumbers);
+      renderHistory();
+      drawNumbers();
+    </script>
+  </body>
+</html>
